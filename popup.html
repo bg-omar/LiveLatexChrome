@@ -5,122 +5,298 @@
 	<style>
 		body {
 			font-family: 'Google Sans', Roboto, Arial, sans-serif;
-			width: 320px;
-			max-height: 580px;
+			width: 400px;
+			min-height: 120px;
+			max-height: 600px;
 			margin: 0;
-			padding: 16px;
+			padding: 12px;
 			background-color: #202124;
 			color: #e8eaed;
 			display: flex;
 			flex-direction: column;
-			gap: 12px;
+			gap: 8px;
 			box-sizing: border-box;
+			overflow: hidden;
 		}
+		.top-bar { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
 		.header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3c4043; padding-bottom: 8px; }
 		h2 { margin: 0; font-size: 16px; font-weight: 500; color: #8ab4f8; }
-		h3 { margin: 0; font-size: 14px; font-weight: 500; color: #8ab4f8; }
 		.text-btn { background: none; border: none; color: #9aa0a6; font-size: 12px; cursor: pointer; padding: 0; font-weight: bold; }
 		.text-btn:hover { color: #e8eaed; text-decoration: underline; }
-		details { background: #2a2b2e; border: 1px solid #3c4043; border-radius: 6px; padding: 8px; margin-bottom: 4px; }
-		summary { font-size: 13px; font-weight: bold; color: #9aa0a6; cursor: pointer; user-select: none; outline: none; }
-		summary:hover { color: #8ab4f8; }
-		.toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding-top: 8px; }
+		.master-toggle-row {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			font-size: 14px;
+			font-weight: 500;
+			padding: 4px 0;
+		}
+		#globalToggleLabel { color: #e8eaed; }
+		.quick-toggles {
+			flex-shrink: 0;
+			background: #2a2b2e;
+			border: 1px solid #3c4043;
+			border-radius: 6px;
+			padding: 6px 8px;
+		}
+		.site-banner { font-size: 12px; color: #9aa0a6; padding-bottom: 4px; }
+		.site-hidden { display: none !important; }
+		.site-generic-hint { font-size: 12px; color: #9aa0a6; font-style: italic; padding-top: 4px; }
+		.scroll-content {
+			flex: 1;
+			min-height: 0;
+			overflow: hidden;
+			display: flex;
+			flex-direction: column;
+			gap: 0;
+		}
+		.tab-bar {
+			flex-shrink: 0;
+			display: flex;
+			gap: 2px;
+			border-bottom: 1px solid #3c4043;
+			margin-bottom: 8px;
+		}
+		.tab-btn {
+			flex: 1;
+			padding: 8px 4px;
+			border: none;
+			border-bottom: 2px solid transparent;
+			background: transparent;
+			color: #9aa0a6;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+			margin-bottom: -1px;
+		}
+		.tab-btn:hover { color: #e8eaed; }
+		.tab-btn.active {
+			color: #8ab4f8;
+			border-bottom-color: #8ab4f8;
+		}
+		.tab-panels {
+			flex: 1;
+			min-height: 0;
+			overflow-y: auto;
+		}
+		.tab-panels::-webkit-scrollbar { width: 6px; }
+		.tab-panels::-webkit-scrollbar-thumb { background: #5f6368; border-radius: 3px; }
+		.tab-panel {
+			display: none;
+			background: #2a2b2e;
+			border: 1px solid #3c4043;
+			border-radius: 6px;
+			padding: 8px;
+		}
+		.tab-panel.active { display: block; }
+		.macro-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding-top: 4px;
+			gap: 8px;
+		}
+		.macro-header-actions { display: flex; align-items: center; gap: 8px; }
+		.btn-save-macros {
+			width: 28px; height: 28px; padding: 0;
+			border: none; border-radius: 6px;
+			background: #34a853; color: white;
+			font-size: 16px; font-weight: bold; line-height: 1;
+			cursor: pointer; flex-shrink: 0;
+		}
+		.btn-save-macros:hover { background: #2d9249; }
+		.toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding-top: 4px; }
 		input[type="checkbox"] { accent-color: #8ab4f8; width: 15px; height: 15px; cursor: pointer; }
 		.divider { border: 0; height: 1px; background-color: #3c4043; margin: 4px 0; }
-
-		.macro-container {
-			height: 160px; min-height: 80px; max-height: 280px; overflow-y: auto; resize: vertical; display: flex; flex-direction: column;
-			gap: 8px; padding-right: 4px; padding-bottom: 8px; border-bottom: 1px dashed #5f6368;
+		.macro-list {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			padding-top: 8px;
+			height: 160px;
+			min-height: 80px;
+			max-height: 280px;
+			overflow-y: auto;
+			overflow-x: hidden;
+			resize: vertical;
+			padding-right: 4px;
+			padding-bottom: 8px;
+			border-bottom: 1px dashed #5f6368;
+			box-sizing: border-box;
 		}
-		.macro-container::-webkit-scrollbar { width: 6px; }
-		.macro-container::-webkit-scrollbar-thumb { background: #5f6368; border-radius: 3px; }
-		.macro-row { display: flex; gap: 6px; align-items: center; }
-		.macro-row input { background: #303134; color: #e8eaed; border: 1px solid #5f6368; border-radius: 4px; padding: 6px; font-family: monospace; font-size: 12px; outline: none; }
+		.macro-list::-webkit-scrollbar { width: 6px; }
+		.macro-list::-webkit-scrollbar-thumb { background: #5f6368; border-radius: 3px; }
+		.macro-row { display: flex; gap: 6px; align-items: center; min-width: 0; }
+		.macro-row input {
+			background: #303134; color: #e8eaed; border: 1px solid #5f6368; border-radius: 4px;
+			padding: 6px; font-family: monospace; font-size: 12px; outline: none;
+			box-sizing: border-box; min-width: 0;
+		}
 		.macro-row input:focus { border-color: #8ab4f8; }
-		.macro-key { width: 35%; }
-		.macro-val { width: 50%; }
-		.btn-delete { width: 15%; background: #ea4335; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; padding: 6px 0; font-size: 12px;}
+		.macro-key { width: 35%; flex: 0 0 35%; }
+		.macro-val { width: 50%; flex: 0 0 50%; }
+		.btn-delete { width: 15%; flex: 0 0 15%; min-width: 28px; background: #ea4335; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; padding: 6px 0; font-size: 12px; }
 		.btn-delete:hover { background: #d93025; }
-		.global-btn { width: 100%; margin-top: auto; padding: 10px; background-color: #1a73e8; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; transition: background 0.3s, filter 0.3s; }
-		.global-btn.off { background-color: #ea4335; filter: grayscale(100%); color: #f1f3f4; }
-		.app-disabled details, .app-disabled #macroSection { opacity: 0.5; pointer-events: none; }
+        .app-disabled .scroll-content,
+		.app-disabled .quick-toggles { opacity: 0.5; pointer-events: none; }
+		.profile-field { display: block; font-size: 12px; color: #9aa0a6; margin-top: 6px; font-weight: 700; }
+		.profile-input {
+			box-sizing: border-box; width: 100%; margin: 4px 0 8px; padding: 6px;
+			border-radius: 4px; border: 1px solid #5f6368; background: #303134; color: #e8eaed;
+			font-family: monospace; font-size: 12px;
+		}
+		.profile-input:focus { border-color: #8ab4f8; outline: none; }
+		.profile-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+		.profile-btn {
+			padding: 6px 10px; border: none; border-radius: 6px; background: #1a73e8;
+			color: white; font-weight: bold; font-size: 12px; cursor: pointer;
+		}
+		.profile-btn.secondary { background: #5f6368; }
+		.profile-host { font-size: 11px; color: #9aa0a6; margin-bottom: 4px; }
+		.profile-hint { font-size: 11px; color: #9aa0a6; font-style: italic; margin-bottom: 6px; }
+		.profile-field-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+		.profile-field-row .profile-field { margin-top: 0; }
+		.ll-tip-icon {
+			flex-shrink: 0; width: 14px; height: 14px; border-radius: 50%;
+			background: rgba(138, 180, 248, 0.22); color: #8ab4f8;
+			font-size: 10px; font-weight: 900; line-height: 1;
+			display: inline-flex; align-items: center; justify-content: center;
+			cursor: help;
+		}
+		[data-tip] { cursor: help; }
+		.profile-input[data-tip] { cursor: text; }
+		#livelatex-popup-tooltip {
+			display: none; position: fixed; z-index: 99999;
+			max-width: min(280px, calc(100vw - 16px));
+			padding: 8px 10px; background: rgba(12, 12, 18, 0.98); color: #e8eaed;
+			border: 1px solid rgba(138, 180, 248, 0.55); border-radius: 8px;
+			font: 11px/1.45 system-ui, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+			pointer-events: none;
+		}
 	</style>
 </head>
 <body id="appBody">
-<div class="header">
-	<h2>LiveLatex & AI Tools</h2>
-	<button id="btnSelectAll" class="text-btn">Select All</button>
-</div>
-
-<details id="aiToolsDetails" open>
-	<summary>AI Navigation & Layout</summary>
-	<div>
-		<div class="toggle-row">
-			<label for="treeToggle">ChatGPT Tree Panel</label>
-			<input type="checkbox" id="treeToggle">
-		</div>
-		<div class="toggle-row">
-			<label for="sortToggle">ChatGPT Auto-Sorter</label>
-			<input type="checkbox" id="sortToggle">
-		</div>
-		<div class="toggle-row">
-			<label for="scrollToggle">ChatGPT Auto-Scroll Down</label>
-			<input type="checkbox" id="scrollToggle">
-		</div>
-		<hr class="divider">
-		<div class="toggle-row">
-			<label for="geminiTreeToggle">Gemini Nav Tree</label>
-			<input type="checkbox" id="geminiTreeToggle">
-		</div>
-		<div class="toggle-row">
-			<label for="geminiScrollToggle">Gemini Auto-Load History (Up)</label>
-			<input type="checkbox" id="geminiScrollToggle">
-		</div>
-		<hr class="divider">
-		<div class="toggle-row">
-			<label for="activateChatgptCss">Activate ChatGPT CSS</label>
-			<input type="checkbox" id="activateChatgptCss">
-		</div>
-		<div class="toggle-row">
-			<label for="activateGeminiCss">Activate Gemini CSS</label>
-			<input type="checkbox" id="activateGeminiCss">
-		</div>
-	</div>
-</details>
-
-<details id="toggleDetails">
-	<summary>Advanced Rendering Options</summary>
-	<div id="toggleContainer">
-		<div class="toggle-row"><label for="eqToggle">{Eq} (Environments)</label><input type="checkbox" id="eqToggle"></div>
-		<div class="toggle-row"><label for="blockToggle">\[ \] (Block)</label><input type="checkbox" id="blockToggle"></div>
-		<div class="toggle-row"><label for="inlineToggle">\( \) (Inline)</label><input type="checkbox" id="inlineToggle"></div>
-		<div class="toggle-row"><label for="doubleDollarToggle">$<span class=$"> (Block)</label><input type="checkbox" id="doubleDollarToggle"></div>
-		<div class="toggle-row"><label for="singleDollarToggle">$ $ (Inline)</label><input type="checkbox" id="singleDollarToggle"></div>
-		<hr class="divider">
-		<div class="toggle-row">
-			<label for="proseToggle">Text & Layout (\section, \item)</label>
-			<input type="checkbox" id="proseToggle">
-		</div>
-		<hr class="divider">
-		<div class="toggle-row">
-			<label for="renderEverywhereToggle">Render LaTeX everywhere on any page</label>
-			<input type="checkbox" id="renderEverywhereToggle">
-		</div>
-	</div>
-</details>
-
-<hr class="divider">
-
-<div id="macroSection">
+<div class="top-bar">
 	<div class="header">
-		<h3>Custom Macros</h3>
-		<button id="btnAddMacro" class="text-btn">+ Add Macro</button>
+		<h2>LiveLatex & AI Tools</h2>
 	</div>
-	<div id="macroContainer" class="macro-container">
+	<div class="master-toggle-row">
+		<span id="globalToggleLabel">LiveLatex: AAN</span>
+		<input type="checkbox" id="btnGlobalToggle" role="switch">
+	</div>
+	<div class="master-toggle-row">
+		<span id="universalToggleLabel">Site Tools: UIT</span>
+		<input type="checkbox" id="btnUniversalToggle" role="switch">
+	</div>
+	<div class="master-toggle-row" id="showPanelRow" style="display:none">
+		<span id="showPanelToggleLabel">Site Tools zichtbaar: AAN</span>
+		<input type="checkbox" id="btnShowPanelToggle" role="switch">
 	</div>
 </div>
 
-<button class="global-btn" id="btnGlobalToggle">LiveLatex: ON</button>
+<div class="quick-toggles">
+	<div id="siteBanner" class="site-banner">—</div>
+	<p id="siteGenericHint" class="site-generic-hint site-hidden">Open ChatGPT, Gemini, Claude of DeepSeek voor site-specifieke opties.</p>
+
+	<div class="toggle-row" data-site="chatgpt">
+		<label for="treeToggle">ChatGPT Tree Panel</label>
+		<input type="checkbox" id="treeToggle">
+	</div>
+	<div class="toggle-row" data-site="chatgpt">
+		<label for="activateChatgptCss">Activate ChatGPT CSS</label>
+		<input type="checkbox" id="activateChatgptCss">
+	</div>
+
+	<div class="toggle-row" data-site="gemini">
+		<label for="geminiTreeToggle">Gemini Nav Tree</label>
+		<input type="checkbox" id="geminiTreeToggle">
+	</div>
+	<div class="toggle-row" data-site="gemini">
+		<label for="activateGeminiCss">Activate Gemini CSS</label>
+		<input type="checkbox" id="activateGeminiCss">
+	</div>
+
+	<div class="toggle-row" data-site="claude">
+		<label for="activateClaudeCss">Activate Claude CSS</label>
+		<input type="checkbox" id="activateClaudeCss">
+	</div>
+
+	<div class="toggle-row" data-site="deepseek">
+		<label for="activateDeepseekCss">Activate DeepSeek CSS</label>
+		<input type="checkbox" id="activateDeepseekCss">
+	</div>
+</div>
+
+<main class="scroll-content">
+	<div class="tab-bar" role="tablist">
+		<button type="button" class="tab-btn" id="tabBtnAiNav" data-tab="aiNav" role="tab">AI Nav</button>
+		<button type="button" class="tab-btn active" data-tab="latex" role="tab">LaTeX</button>
+		<button type="button" class="tab-btn" data-tab="site" role="tab">Site</button>
+		<button type="button" class="tab-btn" data-tab="macros" role="tab">Macros</button>
+	</div>
+	<div class="tab-panels">
+		<section id="tab-aiNav" class="tab-panel" role="tabpanel">
+			<div class="toggle-row" data-site="chatgpt">
+				<label for="sortToggle">ChatGPT Auto-Sorter</label>
+				<input type="checkbox" id="sortToggle">
+			</div>
+			<div class="toggle-row" data-site="chatgpt">
+				<label for="scrollToggle">ChatGPT Auto-Scroll Down</label>
+				<input type="checkbox" id="scrollToggle">
+			</div>
+			<div class="toggle-row" data-site="gemini">
+				<label for="geminiScrollToggle">Gemini Auto-Load History (Up)</label>
+				<input type="checkbox" id="geminiScrollToggle">
+			</div>
+		</section>
+
+		<section id="tab-latex" class="tab-panel active" role="tabpanel">
+			<div id="toggleContainer">
+				<div class="toggle-row"><label for="eqToggle">{Eq} (Environments)</label><input type="checkbox" id="eqToggle"></div>
+				<div class="toggle-row"><label for="blockToggle">\[ \] (Block)</label><input type="checkbox" id="blockToggle"></div>
+				<div class="toggle-row"><label for="inlineToggle">\( \) (Inline)</label><input type="checkbox" id="inlineToggle"></div>
+				<div class="toggle-row"><label for="doubleDollarToggle">$$ (Block)</label><input type="checkbox" id="doubleDollarToggle"></div>
+				<div class="toggle-row"><label for="singleDollarToggle">$ $ (Inline)</label><input type="checkbox" id="singleDollarToggle"></div>
+				<hr class="divider">
+				<div class="toggle-row">
+					<label for="proseToggle">Text & Layout (\section, \item)</label>
+					<input type="checkbox" id="proseToggle">
+				</div>
+			</div>
+		</section>
+
+		<section id="tab-site" class="tab-panel" role="tabpanel">
+			<div class="profile-host" id="profileHostname">—</div>
+			<p id="profileUniversalHint" class="profile-hint site-hidden">Zet Site Tools aan om LaTeX op deze site te activeren.</p>
+			<p id="profilePanelHint" class="profile-hint site-hidden">Quality Colorizer: open het ⚙️-paneel rechtsonder op de pagina.</p>
+			<div class="profile-field-row">
+				<label class="profile-field" for="siteSelectorInput">CSS selector voor deze site</label>
+				<span class="ll-tip-icon" data-tip="Waar LaTeX rendert. Voorbeeld: article, .markdown, message-content">?</span>
+			</div>
+			<input id="siteSelectorInput" class="profile-input" type="text" placeholder="article, main, .prose" data-tip="Waar LaTeX rendert. Voorbeeld: article, .markdown, message-content">
+			<div class="profile-field-row">
+				<label class="profile-field" for="scanIntervalInput">Scan interval (ms)</label>
+				<span class="ll-tip-icon" data-tip="Hoe vaak opnieuw scannen. Voorbeeld: 800 (= 0,8 sec)">?</span>
+			</div>
+			<input id="scanIntervalInput" class="profile-input" type="number" min="500" value="800" data-tip="Hoe vaak opnieuw scannen. Voorbeeld: 800 (= 0,8 sec)">
+			<div class="profile-actions">
+				<button id="btnSaveSiteProfile" class="profile-btn" type="button">Opslaan</button>
+				<button id="btnResetSiteProfile" class="profile-btn secondary" type="button">Reset default</button>
+			</div>
+		</section>
+
+		<section id="tab-macros" class="tab-panel" role="tabpanel">
+			<div class="macro-header">
+				<button id="btnAddMacro" class="text-btn" type="button">+ Add Macro</button>
+				<div class="macro-header-actions">
+					<button id="btnSaveMacros" class="btn-save-macros" type="button" title="Opslaan">✓</button>
+				</div>
+			</div>
+			<div id="macroContainer" class="macro-list"></div>
+		</section>
+	</div>
+</main>
+
 <script src="popup.js"></script>
 </body>
 </html>

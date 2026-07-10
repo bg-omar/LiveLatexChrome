@@ -1,0 +1,28 @@
+/* =========================================================
+   CLAUDE WIDESCREEN OVERRIDES
+   ========================================================= */
+
+:root {
+    max-width: 100% !important;
+}
+
+body, html {
+    width: 100%;
+}
+
+/* Conversation column width overrides */
+main[class*="max-w-"],
+[class*="max-w-"][class*="mx-auto"],
+.font-claude-message,
+[data-testid="user-message"],
+[data-testid="assistant-message"] {
+    max-width: 100% !important;
+    width: auto !important;
+}
+
+/* Chat message prose blocks */
+.prose,
+.prose-sm,
+.prose-base {
+    max-width: 100% !important;
+}

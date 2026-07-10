@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "LiveLatex & AI Tools",
-  "version": "3.2",
+  "version": "3.6",
   "description": "Live KaTeX, Document Structuring, Chat Trees & Wide Modes.",
-  "permissions": ["storage"],
+  "permissions": ["storage", "tabs"],
   "background": {
     "service_worker": "background.js"
   },
@@ -17,26 +17,47 @@
   },
   "content_scripts": [
     {
-      "matches": [
-        "https://gemini.google.com/*"
-      ],
+      "matches": ["https://gemini.google.com/*"],
       "css": ["katex.min.css"],
-      "js": ["katex.min.js", "content.js", "gemini_tree.js"]
+      "js": ["katex.min.js", "render_engine.js", "quality_colorizer.js", "site_panel.js", "content.js", "gemini_tree.js"]
     },
     {
-      "matches": [
-        "https://chatgpt.com/*"
+      "matches": ["https://chatgpt.com/*"],
+      "css": ["katex.min.css"],
+      "js": ["katex.min.js", "render_engine.js", "quality_colorizer.js", "site_panel.js", "content.js", "chatgpt.js"]
+    },
+    {
+      "matches": ["https://claude.ai/*"],
+      "css": ["katex.min.css"],
+      "js": ["katex.min.js", "render_engine.js", "quality_colorizer.js", "site_panel.js", "content.js"]
+    },
+    {
+      "matches": ["https://chat.deepseek.com/*"],
+      "css": ["katex.min.css"],
+      "js": ["katex.min.js", "render_engine.js", "quality_colorizer.js", "site_panel.js", "content.js"]
+    },
+    {
+      "matches": ["<all_urls>"],
+      "exclude_matches": [
+        "https://chatgpt.com/*",
+        "https://gemini.google.com/*",
+        "https://claude.ai/*",
+        "https://chat.deepseek.com/*"
       ],
       "css": ["katex.min.css"],
-      "js": ["katex.min.js", "content.js", "chatgpt.js"]
+      "js": ["katex.min.js", "render_engine.js", "quality_colorizer.js", "site_panel.js", "universal.js"]
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["fonts/*", "fetch_patch.js", "chatgpt.css", "gemini.css"],
+      "resources": ["fonts/*", "fetch_patch.js", "chatgpt.css", "gemini.css", "claude.css", "deepseek.css"],
       "matches": [
         "https://gemini.google.com/*",
-        "https://chatgpt.com/*"
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://chat.deepseek.com/*",
+        "https://*/*",
+        "http://*/*"
       ]
     }
   ]

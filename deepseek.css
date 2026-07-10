@@ -1,0 +1,28 @@
+/* =========================================================
+   DEEPSEEK WIDESCREEN OVERRIDES
+   ========================================================= */
+
+:root {
+    max-width: 100% !important;
+}
+
+body, html {
+    width: 100%;
+}
+
+/* DeepSeek chat message containers */
+.ds-markdown,
+.ds-message,
+[class*="ds-markdown"],
+[class*="message-content"],
+[class*="chat-content"] {
+    max-width: 100% !important;
+    width: auto !important;
+}
+
+/* Main chat layout column */
+main,
+[class*="chat-container"],
+[class*="conversation"] {
+    max-width: 100% !important;
+}
